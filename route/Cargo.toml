@@ -5,13 +5,20 @@ edition = "2024"
 publish = false
 [workspace]
 
+[workspace.dependencies]
+# The SDK release this Petal follows. The scripts and workflows run the petal
+# CLI of the same release. To upgrade, change the tag, run
+#   cargo update --manifest-path route/Cargo.toml -p bloom-petal-sdk
+# then pin .github/workflows/release.yml to the commit the new tag names.
+petal = { package = "bloom-petal-sdk", git = "https://github.com/bloom-directory/petal", tag = "v0.2.0", features = ["host-error-detail"] }
+
 [lib]
 crate-type = ["rlib"]
 
 [dependencies]
 alloy = { version = "2", default-features = false, features = ["dyn-abi", "k256", "serde", "sol-types", "std"] }
 hex = "0.4"
-petal = { package = "bloom-petal-sdk", git = "https://github.com/bloom-directory/petal", rev = "67b4038452de1247de462d5092f925d3d21539e0", features = ["host-error-detail"] }
+petal = { workspace = true }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

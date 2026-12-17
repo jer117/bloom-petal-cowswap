@@ -156,7 +156,7 @@ pub fn confirm_draft(
         Ok(claim) => claim,
         Err(resp) => return resp,
     };
-    let mut request = match claim.sign_request(account.wallet(), SignSelector::Exact) {
+    let mut request = match claim.sign_request(account, SignSelector::Exact) {
         Ok(request) => request,
         Err(resp) => return resp,
     };

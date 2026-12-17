@@ -12,10 +12,9 @@ jobs:
       contents: write
     # The workflow builds and packages with the petal CLI of the SDK commit
     # that route/Cargo.lock pins. This reference selects only the workflow
-    # itself; keep it at the same commit as the SDK pin in route/Cargo.toml.
-    # The workflow takes an SDK commit only if it is on bloom-directory/petal's
-    # master or is a release tag.
-    uses: bloom-directory/petal/.github/workflows/release-petal.yml@67b4038452de1247de462d5092f925d3d21539e0
+    # itself; keep it pinned to the full commit SHA that the SDK tag in
+    # route/Cargo.toml names, since a tag could move.
+    uses: bloom-directory/petal/.github/workflows/release-petal.yml@f06f82cb1bd64e9e7764b2c76dc6fb6499ca30ae
     with:
       petal-name: cowswap
       # Fails the release if a route goes missing from the package.
