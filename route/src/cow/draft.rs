@@ -377,16 +377,25 @@ pub fn create_draft(
 }
 
 /// A fresh draft id: `od-` + 16 hex characters. The first 11 are the
-/// creation time in milliseconds and the last 5 are random, so ids sort by
-/// creation time and the newest draft is the last one listed. Hex by
-/// construction, so the id is a safe store-key and URL segment without
-/// further checks.
+/// creation time in milliseconds and the last 5 are random, so new ids sort
+/// by creation time. Hex by construction, so the id is a safe store-key and
+/// URL segment without further checks.
 fn mint_draft_id(now_ms: u64, entropy: u32) -> String {
     format!(
         "od-{:011x}{:05x}",
         now_ms & 0xfff_ffff_ffff,
         entropy & 0xf_ffff
     )
+}
+
+/// Draft ids in the order the listing shows them: oldest first by the
+/// creation time each draft records, so the newest is last. Drafts from
+/// builds that did not record it, and drafts that cannot be read, count as
+/// 0, so they come first and never sit where the newest belongs. Equal times
+/// keep id order.
+pub fn newest_last(mut drafts: Vec<(u64, String)>) -> Vec<String> {
+    drafts.sort();
+    drafts.into_iter().map(|(_, id)| id).collect()
 }
 
 /// Random bits for a draft id, mixed with the request so two drafts made in
@@ -638,6 +647,23 @@ mod tests {
         }
         // Entropy beyond 20 bits and time beyond 44 bits cannot widen the id.
         assert_eq!(mint_draft_id(u64::MAX, u32::MAX), "od-ffffffffffffffff");
+    }
+
+    #[test]
+    fn the_newest_draft_is_listed_last_whatever_its_id() {
+        let new = mint_draft_id(1_793_800_000_000, 0);
+        let newer = mint_draft_id(1_793_800_000_500, 0);
+        // An id from an earlier build is random hex, so it can sort after
+        // every new id by text.
+        let old = "od-ffffffffffffffff".to_string();
+        assert!(old > newer);
+        let listed = newest_last(vec![
+            (1_793_800_000_500, newer.clone()),
+            (0, old.clone()),
+            (0, "od-eeeeeeeeeeeeeeee".into()),
+            (1_793_800_000_000, new.clone()),
+        ]);
+        assert_eq!(listed, vec!["od-eeeeeeeeeeeeeeee".to_string(), old, new, newer]);
     }
 
     #[test]

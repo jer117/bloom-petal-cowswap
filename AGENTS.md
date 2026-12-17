@@ -6,8 +6,8 @@ draft body and the status table are in `README.md`. Below, `<o>` is
 
 ## Place an order
 
-1. Write the draft to `<o>/new`, then list `<o>/drafts/`. The new id is the
-   last one.
+1. Write the draft to `<o>/new`, then list `<o>/drafts/`. The list is oldest
+   first, so the new id is the last one.
 2. Read `<o>/drafts/<id>/order.json`. Check that `order_to_sign` is the trade
    you drafted: it is what the owner will sign.
 3. Check both of these. If one fails, stop, tell the owner what is missing,
@@ -47,7 +47,10 @@ draft body and the status table are in `README.md`. Below, `<o>` is
   draft is still `quoted`, and Bloom asks for a new update.
 - `outside wallet policy`: tell the owner the policy needs CoW's vault
   relayer. Change policy only if they ask.
-- `outcome still unknown`: read `status.json` until it says `posted`. Do not
-  draft the same trade again first.
+- `outcome unknown`: write the same confirm again. It looks the order up by
+  its id first and posts it only if CoW does not have it, so it can never
+  place a second order. `outcome still unknown` means CoW could not be
+  reached to look it up: wait, then write it again. Do not draft the same
+  trade again first.
 
 Working on this Petal's code: `DEVELOPMENT.md`.

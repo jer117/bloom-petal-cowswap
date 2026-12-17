@@ -1,5 +1,7 @@
-// Draft ids for this account, listed from its private store. Ids begin with
-// their creation time, so the newest draft is the last one listed.
+// Draft ids for this account, listed from its private store, oldest first by
+// the creation time each draft records, so the newest draft is the last one
+// listed. Ids from earlier builds do not begin with their creation time, so
+// the ids alone cannot give this order.
 petal::route_file!(spec: petal::store_dir_spec().caps(&["bloom:store"]), ctx_list: |ctx: &petal::Ctx| {
     let network = match petal::param(ctx, "network") {
         Ok(value) => value,
@@ -38,7 +40,17 @@ petal::route_file!(spec: petal::store_dir_spec().caps(&["bloom:store"]), ctx_lis
                 .collect();
             ids.sort();
             ids.dedup();
-            Ok(petal::dirs(ids))
+            let dated = ids
+                .into_iter()
+                .map(|id| {
+                    let key = format!("{prefix}{id}/draft.json");
+                    let created_ms = crate::cow::draft::load_draft(&key)
+                        .map(|draft| draft.created_ms)
+                        .unwrap_or(0);
+                    (created_ms, id)
+                })
+                .collect();
+            Ok(petal::dirs(crate::cow::draft::newest_last(dated)))
         }
         Err(e) => Err(petal::error(
             -4,

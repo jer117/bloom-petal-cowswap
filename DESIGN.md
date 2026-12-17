@@ -80,8 +80,10 @@ a path segment.
    declared network fee — Bloom currently refuses those and CoW fees live
    inside the signed amounts), request the signature
    (`sign_payload`, Exact selector), verify the signature recovers the draft
-   owner, then `POST /api/v1/orders`. The API's returned UID must be the
-   locally computed one. Signature bytes are never persisted.
+   owner, then `POST /api/v1/orders`. The API's returned UID should be the
+   locally computed one; if the API returns a different well-formed UID, the
+   orderbook's UID is kept and the difference is noted in `last_error`.
+   Signature bytes are never persisted.
 
    A 4xx answer means the orderbook did not create the order: the draft is
    rejected, except that `DuplicatedOrder` means an earlier POST of the same
@@ -179,5 +181,5 @@ The `appDataHash` field is sent alongside for debugging, per the OpenAPI.
 - Host errors carry Bloom's reason: the SDK's `host-error-detail` feature is
   on, and `petal::sdk::describe_error` appends the reason the failing call
   recorded. A signing failure's text is also kept in the draft's
-  `last_error`; a denial is kept only as `signing was denied`, because Bloom
-  withholds why it denied a signature.
+  `last_error`; a denial is kept with the reason Bloom gives, which may say
+  no more than that it denied the signature.

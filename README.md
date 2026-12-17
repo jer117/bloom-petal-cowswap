@@ -16,7 +16,7 @@ Under `petals/cowswap/`:
 | `<net>/allowance/<acct>/<token>.json` | `balance`, and `allowance` to CoW's vault relayer |
 | `<net>/orders/<acct>/history.json` | The account's orders on CoW |
 | `<net>/orders/<acct>/new` | Write a draft body. Nothing is signed |
-| `<net>/orders/<acct>/drafts/` | Draft ids, newest last |
+| `<net>/orders/<acct>/drafts/` | Draft ids, oldest first by creation time, so the newest is last |
 | `…/drafts/<id>/order.json` | The exact order to be signed |
 | `…/drafts/<id>/confirm` | Write `{"confirm":true}`: sign with the owner's approval, then post |
 | `…/drafts/<id>/status.json` | The draft's state, and the live order once posted |
@@ -67,8 +67,8 @@ refused unless:
 | --- | --- | --- |
 | `quoted` | Not yet signed | Write `confirm` |
 | `signing_pending` | The owner has not approved the request in `approval.action_id` | After they approve, write the same `confirm` |
-| `approval_lapsed` | The approval expired or was declined | Create a new draft; this one cannot be retried |
-| `ambiguous` | Signed, but the result of posting is unknown | Read `status.json`, which looks the order up |
+| `approval_lapsed` | The approval expired or was declined | Write the same `confirm` once to ask again; if Bloom refuses, create a new draft |
+| `ambiguous` | Signed, but the result of posting is unknown | Write the same `confirm`: it looks the order up and posts it only if CoW does not have it. `status.json` shows `posted` once CoW holds it |
 | `posted` | CoW holds the order; its live state is under `order` | Read `status.json` |
 | `rejected` | CoW refused it; `last_error` says why | Fix the cause, then create a new draft |
 
